@@ -1,15 +1,16 @@
+# API 全体の基底コントローラ。
+# Authorization ヘッダのアクセストークンでユーザを認証する。
 class ApplicationController < ActionController::API
- include AbstractController::Translation
+  include AbstractController::Translation
 
   before_action :authenticate_user_from_token!
 
-  respond_to :json
-
-  ##
-  # User Authentication
-  # Authenticates the user with OAuth2 Resource Owner Password Credentials
+  # Authorization ヘッダのアクセストークンでユーザを認証する。
+  # トークンが無いか正しくなければ 401 を返す。
+  #
+  # 戻り値:: なし
   def authenticate_user_from_token!
-    auth_token = request.headers['Authorization']
+    auth_token = request.headers["Authorization"]
 
     if auth_token
       authenticate_with_auth_token auth_token
@@ -20,28 +21,28 @@ class ApplicationController < ActionController::API
 
   private
 
-  def authenticate_with_auth_token auth_token
-    unless auth_token.include?(':')
-      authenticate_error
-      return
-    end
+  # アクセストークンを検証し、正しければそのユーザでサインインする。
+  #
+  # auth_token:: "ユーザID:ランダム文字列" 形式のアクセストークン
+  # 戻り値:: なし
+  def authenticate_with_auth_token(auth_token)
+    return authenticate_error unless auth_token.include?(":")
 
-    user_id = auth_token.split(':').first
-    user = User.where(id: user_id).first
+    user_id = auth_token.split(":").first
+    user = User.find_by(id: user_id)
 
     if user && Devise.secure_compare(user.access_token, auth_token)
-      # User can access
+      # API なのでセッションには保存しない
       sign_in user, store: false
     else
       authenticate_error
     end
   end
 
-  ##
-  # Authentication Failure
-  # Renders a 401 error
+  # 認証に失敗したことを 401 で返す。
+  #
+  # 戻り値:: なし
   def authenticate_error
-    # User's token is either invalid or not in the right format
-    render json: { error: t('unauthorized') }, status: 401 # Authentication
+    render json: { error: t("unauthorized") }, status: :unauthorized
   end
 end

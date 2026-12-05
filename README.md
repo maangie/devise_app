@@ -7,16 +7,20 @@
 3. ユーザ情報の取得
 
 ## System dependencies
-- ruby 2.3.3
+- ruby 4.0.10
+- rails 8.1.4.1
 
 ## Getting started
 ```bash
-% gem install bundler
 % git clone https://github.com/maangie/devise_app.git
 % cd devise_app
-% bin/bundle
-% rails db:migrate
-% rails server
+% bin/setup --skip-server
+% bin/rails server
+```
+
+## Test
+```bash
+% bin/rails test
 ```
 
 ## API
